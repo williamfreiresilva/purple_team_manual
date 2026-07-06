@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Team Master Manual: Offense, Detection & Mitigation</title>
+    <style>
+        :root {
+            --bg-color: #030303;
+            --sidebar-bg: #09090c;
+            --text-main: #39ff14; /* Hacker Green */
+            --text-muted: #8e9297;
+            --text-light: #f5f5f7;
+            --border-color: #1f2026;
+            --code-bg: #0d0e12;
+            --accent-blue: #00d2ff; /* Blue Team */
+            --accent-purple: #b100cd; /* Purple Team */
+            --accent-orange: #ff9f00;
+            --accent-red: #ff3366; /* Red Team */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            font-family: "Fira Code", "Consolas", Menlo, monospace;
+            margin: 0;
+            display: flex;
+            line-height: 1.8;
+        }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: 380px;
+            background-color: var(--sidebar-bg);
+            padding: 25px 0;
+            height: 100vh;
+            overflow-y: auto;
+            border-right: 2px solid var(--border-color);
+            position: fixed;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.7);
+        }
+
+        .sidebar-brand {
+            padding: 0 25px 20px 25px;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .sidebar-brand h2 {
+            color: var(--accent-purple);
+            font-size: 1.25rem;
+            text-transform: uppercase;
+            margin: 0;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-brand p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin: 5px 0 0 0;
+        }
+
+        #sidebar ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #sidebar li {
+            margin-bottom: 4px;
+        }
+
+        #sidebar a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: block;
+            padding: 12px 25px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid transparent;
+        }
+
+        #sidebar a:hover, #sidebar a:focus {
+            color: var(--accent-purple);
+            background-color: rgba(177, 0, 205, 0.04);
+            border-left: 4px solid var(--accent-purple);
+            padding-left: 30px;
+        }
+
+        /* Main Content Container */
+        #content {
+            margin-left: 380px;
+            padding: 60px 100px;
+            flex: 1;
+            max-width: 1300px;
+        }
+
+        header {
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            color: var(--accent-purple);
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(177, 0, 205, 0.2);
+        }
+
+        h2 {
+            margin-top: 70px;
+            font-size: 2.2rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 12px;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h3 {
+            margin-top: 45px;
+            font-size: 1.5rem;
+            color: var(--accent-red);
+            border-left: 4px solid var(--accent-red);
+            padding-left: 15px;
+        }
+
+        h4 {
+            margin-top: 30px;
+            font-size: 1.15rem;
+            color: var(--accent-orange);
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.05rem;
+            color: #e2e4e9;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+
+        ul, ol {
+            margin-bottom: 30px;
+            padding-left: 25px;
+        }
+
+        li {
+            margin-bottom: 12px;
+            color: #e2e4e9;
+            font-size: 1.05rem;
+        }
+
+        li strong {
+            color: #ffffff;
+        }
+
+        /* Code Block Styling */
+        pre, code {
+            background-color: var(--code-bg);
+            color: #a6e22e;
+            font-family: "Fira Code", "Consolas", monospace;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+
+        pre {
+            padding: 22px;
+            overflow-x: auto;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.9);
+            margin: 20px 0 30px 0;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            position: relative;
+        }
+        
+        code {
+            padding: 3px 8px;
+            color: var(--accent-red);
+            font-size: 0.95rem;
+            background-color: rgba(255, 51, 102, 0.08);
+        }
+
+        pre code {
+            color: #f8f8f2;
+            background-color: transparent;
+            padding: 0;
+            border: none;
+        }
+
+        /* Technical Callouts */
+        .callout-box {
+            padding: 20px 25px;
+            margin: 20px 0 35px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .callout-box.red-team {
+            border-left: 4px solid var(--accent-red);
+            background-color: rgba(255, 51, 102, 0.04);
+        }
+
+        .callout-box.blue-team {
+            border-left: 4px solid var(--accent-blue);
+            background-color: rgba(0, 210, 255, 0.06);
+            box-shadow: inset 0 0 15px rgba(0, 210, 255, 0.02);
+        }
+        
+        .callout-box.mitigation {
+            border-left: 4px solid var(--text-main);
+            background-color: rgba(57, 255, 20, 0.04);
+        }
+
+        .callout-box p {
+            margin: 0 0 10px 0;
+        }
+
+        .callout-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .callout-box strong.title {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 1.15rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .callout-box.red-team strong.title { color: var(--accent-red); }
+        .callout-box.blue-team strong.title { color: var(--accent-blue); }
+        .callout-box.mitigation strong.title { color: var(--text-main); }
+
+        .translate-wrapper {
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
+
+        .translate-wrapper p {
+            margin: 0 0 12px 0;
+            font-size: 0.9rem;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        /* Matrix/Grid Scrollbar customizer */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #222430; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-purple); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #0d0e12;
+            color: #ffffff;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(255,255,255,0.01);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <div class="sidebar-brand">
+            <h2><span style="color:#ffffff;">[+]</span> PURPLE_TEAM</h2>
+            <p>AppSec & Attack/Defense Mastery</p>
+        </div>
+        
+        <div style="padding: 0 25px 20px 25px;">
+            <div class="translate-wrapper">
+                <p>[ LOCALIZATION ENGINE ]</p>
+                <div id="google_translate_element"></div>
+            </div>
+        </div>
+
+        <ul>
+            <li><a href="#ch1">01. Legal Frameworks & RoE</a></li>
+            <li><a href="#ch6">06. Intelligence Gathering & Recon</a></li>
+            <li><a href="#ch9">09. Server-Side Injection (LFI/RCE)</a></li>
+            <li><a href="#ch10">10. SQL Injection (SQLi)</a></li>
+            <li><a href="#ch14">14. Antivirus Evasion & EDR</a></li>
+            <li><a href="#ch16">16. Windows PrivEsc (Unquoted Paths)</a></li>
+            <li><a href="#ch17">17. Linux PrivEsc (SUID/Sudo)</a></li>
+            <li><a href="#ch18">18. Traffic Redirection (Pivoting)</a></li>
+            <li><a href="#ch21">21. AD: Kerberoasting & AS-REP</a></li>
+            <li><a href="#ch23">23. AD: Lateral Movement (PtH)</a></li>
+            <li><a href="#ch24">24. AWS Cloud Exploitation (SSRF/IMDS)</a></li>
+            <li><a href="#ch26">26. Attack Lifecycle & AppSec Review</a></li>
+        </ul>
+    </div>
+
+    <div id="content">
+        <header>
+            <h1>Purple Team Operations Manual</h1>
+            <p style="color: var(--accent-purple); font-size: 1.1rem; margin: 0;">[ Version 3.0.0-Release // Offense, Detection & AppSec Mitigation Architecture ]</p>
+            <p style="margin-top: 15px; font-size: 0.95rem;">This comprehensive guide bridges the gap between Red Team operations and AppSec engineering. For every attack vector deployed, explicit detection logic (Blue Team) and architectural remediation (Code Review/AppSec) are mandated.</p>
+        </header>
+
+        <section id="ch1">
+            <h2>01. Legal Frameworks & Rules of Engagement (RoE)</h2>
+            <p>Offensive actions must be grounded within a strict legal framework. In an enterprise environment, the RoE translates directly to code authorization boundaries.</p>
+            
+            <div class="callout-box mitigation">
+                <strong class="title">AppSec Code Review Focus: Authorization Models</strong>
+                <p>When auditing code, verify that the application enforces logical "Rules of Engagement" internally. Broken Access Control (OWASP #1) occurs when an application fails to map user sessions to strict authorization policies (e.g., Insecure Direct Object References - IDOR). Always validate role-based access control (RBAC) at the controller level.</p>
+            </div>
+        </section>
+
+        <section id="ch6">
+            <h2>06. Intelligence Gathering & Reconnaissance</h2>
+            <p>Reconnaissance maps the external attack surface. Aggressive scanning reveals open ports and misconfigured services.</p>
+            
+            <div class="callout-box red-team">
+                <strong class="title">[ RED ] Offensive Execution</strong>
+                <pre><code>nmap -sS -p- -sV -T4 --min-rate 2500 10.10.10.X</code></pre>
+            </div>
+
+            <div class="callout-box blue-team">
+                <strong class="title">[ BLUE ] Detection Engineering</strong>
+                <p><strong>Log Source:</strong> Edge Firewalls, WAF, IDS/IPS (e.g., Snort, Suricata).</p>
+                <p><strong>Detection Logic:</strong> Monitor for a high volume of `SYN` packets from a single IP targeting multiple sequential or random ports across the infrastructure within a short timeframe (e.g., > 100 distinct ports per second). Create alerts for User-Agents commonly associated with enumeration tools (e.g., `Nmap Scripting Engine`, `ffuf`, `dirbuster`).</p>
+            </div>
+
+            <div class="callout-box mitigation">
+                <strong class="title">[ APPSEC ] Mitigation & Architecture</strong>
+                <p>Implement strict Rate Limiting and IP ban policies (Fail2Ban, AWS WAF rate-based rules). Move administrative interfaces (SSH, RDP, Admin Panels) behind a VPN or Zero Trust Network Access (ZTNA) proxy to reduce the public attack surface to zero.</p>
+            </div>
+        </section>
+
+        <section id="ch9">
+            <h2>09. Server-Side Injection Frameworks (LFI/Cmd Injection)</h2>
+            <p>Local File Inclusion (LFI) and Command Injection occur when user input is unsafely concatenated into operating system commands or file loading routines.</p>
+            
+            <div class="callout-box red-team">
+                <strong class="title">[ RED ] Offensive Execution: LFI to Log Poisoning</strong>
+                <pre><code># Injecting PHP into User-Agent, then calling the log
+curl -H "User-Agent: &lt;?php system(\$_GET['cmd']); ?&gt;" "http://10.10.10.X/"
+curl "http://10.10.10.X/index.php?page=/var/log/apache2/access.log&cmd=whoami"</code></pre>
+            </div>
+
+            <div class="callout-box blue-team">
+                <strong class="title">[ BLUE ] Detection Engineering</strong>
+                <p><strong>Log Source:</strong> Web Server Access Logs (Apache/Nginx), SIEM.</p>
+                <p><strong>Detection Logic:</strong> Search for directory traversal signatures (`../`, `..\`, `%2e%2e%2f`) in URI queries. Detect execution of OS commands (e.g., `whoami`, `id`, `cat /etc/passwd`) within HTTP GET parameters. Flag HTTP 200 OK responses where the response body size drastically differs from the baseline (indicating file leakage).</p>
+            </div>
+
+            <div class="callout-box mitigation">
+                <strong class="title">[ APPSEC ] Secure Code Review & Mitigation</strong>
+                <p><strong>Never pass user input directly into file APIs (e.g., `include()`, `require()`).</strong></p>
+                <p>If dynamic file loading is required, use a strict <strong>allowlist</strong> of mapped identifiers (e.g., `page=1` maps to `home.php`). Use functions like `basename()` to strip path information, and ensure the web process runs with strict least-privilege (cannot read `/etc/passwd` or write to web-root).</p>
+            </div>
+        </section>
+
+        <section id="ch10">
+            <h2>10. SQL Injection (Structured Extraction)</h2>
+            <p>SQL Injection breaks the data plane by forcing the database engine to interpret user input as executable SQL commands.</p>
+
+            <div class="callout-box red-team">
+                <strong class="title">[ RED ] Offensive Execution</strong>
+                <pre><code># Union-based payload to extract database version
+http://10.10.10.X/item.php?id=-1' UNION SELECT 1,@@version,3,4-- -</code></pre>
+            </div>
+
+            <div class="callout-box blue-team">
+                <strong class="title">[ BLUE ] Detection Engineering</strong>
+                <p><strong>Log Source:</strong> Database Audit Logs, WAF Logs.</p>
+                <p><strong>Detection Logic:</strong> Alert on SQL syntax anomalies in web requests (e.g., `UNION SELECT`, `OR 1=1`, `--`, `WAITFOR DELAY`). Monitor database logs for queries resulting in syntax errors (indicating automated tools like SQLMap attempting to map the schema).</p>
+            </div>
+
+            <div class="callout-box mitigation">
+                <strong class="title">[ APPSEC ] Secure Code Review & Mitigation</strong>
+                <p><strong>Mandatory Fix: Prepared Statements (Parameterized Queries).</strong></p>
+                <p>When auditing code, flag any instance of string concatenation used to build SQL queries. Developers must use strict typing (e.g., PDO in PHP, PreparedStatement in Java, ORM frameworks like Entity Framework or Hibernate). This ensures the database treats input purely as data, never as executable code.</p>
+            </div>
+        </section>
+
+        <section id="ch14">
+            <h2>14. Antivirus Evasion & EDR Mechanics</h2>
+            <p>Attackers use crypters, process hollowing, and in-memory execution to bypass static signatures.</p>
+
+            <div class="callout-box red-team">
+                <strong class="title">[ RED ] Offensive Execution</strong>
+                <p>Using custom XOR encryption in a C/C++ loader to decrypt shellcode directly into RAM and execute it via `CreateThread`, entirely bypassing disk-based AV scanning.</p>
+            </div>
+
+            <div class="callout-box blue-team">
+                <strong class="title">[ BLUE ] Detection Engineering</strong>
+                <p><strong>Log Source:</strong> EDR Telemetry, Sysmon (Event ID 8: CreateRemoteThread), AMSI Logs.</p>
+                <p><strong>Detection Logic:</strong> Monitor for known LOLBins (Living Off The Land Binaries) like `powershell.exe` or `msbuild.exe` making unexpected external network connections. Use YARA rules to scan process memory for reflective DLL injection artifacts or unpacked Meterpreter signatures.</p>
+            </div>
+
+            <div class="callout-box mitigation">
+                <strong class="title">[ APPSEC ] Architectural Mitigation</strong>
+                <p>Implement Application Control (e.g., Windows Defender Application Control - WDAC) to block the execution of unsigned or untrusted binaries. Ensure AMSI (Anti-Malware Scan Interface) is integrated and tightly monitored. Restrict endpoint outbound traffic to known necessary IPs only.</p>
+            </div>
+        </section>
+
+        <section id="ch16">
+            <h2>16 & 17. Privilege Escalation (Windows & Linux)</h2>
+            <p>Privilege escalation transitions access from a standard user to Administrator/root via misconfigurations.</p>
+
+            <div class="callout-box red-team">
+                <strong class="title">[ RED ] Offensive Execution: Unquoted Service Paths (Windows) & SUID (Linux)</strong>
+                <pre><code># Windows: Planting a malicious executable in an unquoted path
+copy payload.exe "C:\Program Files\Enterprise\Service.exe"
+
+# Linux: Abusing a misconfigured SUID binary
+find / -perm -4000 2>/dev/null  # Locate binaries like /usr/bin/find</code></pre>
+            </div>
+
+            <div class="callout-box blue-team">
+                <strong class="title">[ BLUE ] Detection Engineering</strong>
+                <p><strong>Windows (Sysmon ID 1 - Process Creation):</strong> Alert when a service executes from an unexpected path (e.g., `C:\Program.exe` instead of `C:\Program Files\...`).</p>
+                <p><strong>Linux (Auditd):</strong> Monitor the `execve` syscall for SUID binaries spawning `/bin/sh` or `/bin/bash`.</p>
+            </div>
+
+            <div class="callout-box mitigation">
+                <strong class="title">[ APPSEC ] System Architecture Mitigation</strong>
+                <p>Always enclose service paths in double quotes in the Windows Registry. Enforce strict file system permissions preventing standard users from writing to root directories. On Linux, mount untrusted partitions with the `nosuid` flag and regularly audit the `sudoers` file for over-permissive entries.</p>
+            </div>
+        </section>
+
+        <section id="ch21">
+            <h2>21 & 22. Active Directory: Kerberoasting & AS-REP Roasting</h2>
+            <p>Attackers abuse Active Directory authentication flows to request encrypted tickets and crack them offline.</p>
+
+            <div class="callout-box red-team">
+                <strong class="title">[ RED ] Offensive Execution</strong>
+                <pre><code># Using Rubeus to extract Kerberos Service Tickets (TGS) for cracking
+.\Rubeus.exe kerberoast /format:hashcat /outfile:hashes.txt</code></pre>
+            </div>
+
+            <div class="callout-box blue-team">
+                <strong class="title">[ BLUE ] Detection Engineering</strong>
+                <p><strong>Log Source:</strong> Windows Security Event Logs (Domain Controllers).</p>
+                <p><strong>Detection Logic:</strong> Monitor for <strong>Event ID 4769</strong> (A Kerberos service ticket was requested) specifically where the Ticket Encryption Type is `0x17` (RC4). A massive spike in 4769 events from a single user requesting tickets for multiple SPNs within minutes is a definitive indicator of Kerberoasting.</p>
+            </div>
+
+            <div class="callout-box mitigation">
+                <strong class="title">[ APPSEC ] Identity Architecture Mitigation</strong>
+                <p>Enforce AES-256 encryption (`0x12`) for all Kerberos tickets, disabling weak RC4 ciphers domain-wide. Utilize Group Managed Service Accounts (gMSA) where AD automatically manages and rotates complex, 120-character passwords, rendering offline cracking mathematically unfeasible.</p>
+            </div>
+        </section>
+
+        <section id="ch24">
+            <h2>24 & 25. AWS Cloud Exploitation (SSRF to IMDS)</h2>
+            <p>Cloud environments are highly susceptible to identity token theft via exposed metadata services.</p>
+
+            <div class="callout-box red-team">
+                <strong class="title">[ RED ] Offensive Execution</strong>
+                <pre><code># Exploiting a web app SSRF to steal AWS EC2 IAM role credentials
+curl -s "http://169.254.169.254/latest/meta-data/iam/security-credentials/production-role"</code></pre>
+            </div>
+
+            <div class="callout-box blue-team">
+                <strong class="title">[ BLUE ] Detection Engineering</strong>
+                <p><strong>Log Source:</strong> AWS CloudTrail, Amazon GuardDuty.</p>
+                <p><strong>Detection Logic:</strong> GuardDuty automatically alerts on "InstanceCredentialExfiltration" when temporary credentials generated by an EC2 instance are used from an external IP address outside the AWS VPC. Monitor CloudTrail for `AssumeRole` and `GetCallerIdentity` API calls originating from unusual geographic locations.</p>
+            </div>
+
+            <div class="callout-box mitigation">
+                <strong class="title">[ APPSEC ] Cloud Architecture Mitigation</strong>
+                <p><strong>Enforce IMDSv2 (Instance Metadata Service Version 2) exclusively.</strong> IMDSv2 requires a session token obtained via a `PUT` request with a specific `X-aws-ec2-metadata-token` header, effectively neutralizing standard `GET`-based SSRF attacks. Furthermore, apply the principle of least privilege to IAM roles attached to instances—if the web server is compromised, the role should not have administrative access to S3 or IAM.</p>
+            </div>
+        </section>
+
+        <section id="ch26">
+            <h2>26. Attack Lifecycle & AppSec Review Synthesis</h2>
+            <p>Understanding the kill chain allows defenders to break it at multiple stages. A robust defense-in-depth strategy ensures that if one layer fails, the next layer contains the breach.</p>
+
+            <div class="callout-box blue-team">
+                <strong class="title">The Purple Team Continuous Feedback Loop</strong>
+                <ol>
+                    <li><strong>Red Team</strong> discovers an SSRF vulnerability during testing.</li>
+                    <li><strong>Red Team</strong> proves impact by extracting AWS tokens and demonstrating lateral movement.</li>
+                    <li><strong>Blue Team</strong> analyzes SIEM logs to build a detection rule for the specific SSRF payload pattern and the subsequent anomalous API usage.</li>
+                    <li><strong>AppSec Team</strong> implements the fix in code (parameter validation), upgrades the cloud architecture to IMDSv2, and adds a regression test in the CI/CD pipeline to ensure the vulnerability never returns.</li>
+                </ol>
+            </div>
+
+            <div class="callout-box mitigation" style="border-left-color: var(--accent-purple);">
+                <strong class="title" style="color: var(--accent-purple);">Final Directive</strong>
+                <p>To master enterprise security, you must understand how to break it (Offense), how to see the breakage occurring (Detection), and how to architect systems where the breakage is fundamentally impossible (AppSec Mitigation). This is the hallmark of elite security engineering.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'pt',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>
